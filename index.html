@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c2a">
+  <title>AgroSmart | Administrador</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17231c;
+      background: #f4f7f3;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --green: #1d5937;
+      --green-dark: #183c2a;
+      --muted: #6b776f;
+      --line: #e2e9e1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; min-height: 100vh; background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 22px 20px; border-bottom: 1px solid var(--line); }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; color: white; background: var(--green); font-size: 23px; }
+    .brand-name { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-caption { margin: 3px 0 0; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .side-content { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 18px 14px; }
+    .search-label { margin: 0 0 8px 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .search-wrap { position: relative; }
+    .search-wrap span { position: absolute; top: 10px; left: 12px; color: #78857b; }
+    .search { width: 100%; padding: 11px 12px 11px 38px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fbfcfa; font-size: 13px; }
+    .search:focus { border-color: #8eb69a; box-shadow: 0 0 0 3px #eaf3eb; }
+    .module-title { margin: 22px 4px 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .modules { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; padding: 0 0 2px; }
+    .module-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: #4c5a50; background: #fff; font-size: 11px; white-space: nowrap; }
+    .module-button:hover { border-color: #9ab8a0; }
+    .module-button[aria-pressed="true"] { border-color: var(--green); color: #fff; background: var(--green); }
+    .screen-heading { display: flex; align-items: center; justify-content: space-between; margin: 19px 4px 8px; }
+    .screen-heading .module-title { margin: 0; }
+    .count { color: var(--muted); font-size: 11px; }
+    .screen-list { flex: 1; min-height: 140px; overflow: auto; }
+    .screen-item { display: block; width: 100%; margin: 2px 0; padding: 10px; border: 0; border-radius: 9px; color: #405047; background: transparent; text-align: left; font-size: 12px; line-height: 1.45; }
+    .screen-item:hover { background: #f3f7f2; }
+    .screen-item[aria-current="page"] { color: var(--green-dark); background: #eaf3eb; font-weight: 650; }
+    .empty { padding: 18px 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .side-footer { padding: 14px 5px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .workspace { display: flex; min-width: 0; flex-direction: column; min-height: 100vh; }
+    .topbar { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.86); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: #28382d; font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button, .open-button { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; color: #405047; background: white; font-size: 12px; text-decoration: none; }
+    .icon-button:hover, .open-button:hover { border-color: #a4b9a7; background: #f9fbf8; }
+    .open-button { border-color: var(--green); color: white; background: var(--green); }
+    .open-button:hover { color: white; background: #17482c; }
+    .intro { padding: 24px 26px 18px; }
+    .eyebrow { margin: 0 0 7px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .intro-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+    .intro h1 { margin: 0; font-size: clamp(20px, 2.4vw, 29px); letter-spacing: -.04em; }
+    .intro p { max-width: 670px; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .screen-position { flex: 0 0 auto; padding-bottom: 3px; color: var(--muted); font-size: 12px; }
+    .viewer-wrap { display: flex; flex: 1; min-height: 360px; flex-direction: column; padding: 0 26px 24px; }
+    .viewer-bar { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 13px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: #fff; }
+    .viewer-label { display: flex; min-width: 0; align-items: center; gap: 8px; color: #58665c; font-size: 11px; }
+    .status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #42a36a; }
+    .viewer-path { overflow: hidden; color: #879188; text-overflow: ellipsis; white-space: nowrap; }
+    .viewer-nav { display: flex; gap: 5px; }
+    .viewer-nav button { width: 28px; height: 27px; border: 1px solid var(--line); border-radius: 7px; color: #44534a; background: white; }
+    .viewer-nav button:disabled { cursor: not-allowed; opacity: .4; }
+    .fullscreen-button { display: inline-flex; min-height: 28px; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; color: #44534a; background: white; font-size: 11px; }
+    .fullscreen-button:hover { border-color: #a4b9a7; background: #f9fbf8; }
+    .frame-shell { position: relative; flex: 1; min-height: 350px; overflow: hidden; border: 1px solid var(--line); border-radius: 0 0 12px 12px; background: #fff; }
+    .frame-shell:fullscreen { width: 100vw; height: 100vh; min-height: 100vh; border: 0; border-radius: 0; }
+    .frame-shell:fullscreen iframe, .frame-shell:fullscreen .frame-message { height: 100vh !important; min-height: 100vh; }
+    .fullscreen-exit { position: absolute; z-index: 2; top: 12px; right: 14px; display: none; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; color: #405047; background: white; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 12px; }
+    .frame-shell:fullscreen .fullscreen-exit { display: inline-flex; }
+    iframe { display: block; width: 100%; height: 100%; min-height: 350px; border: 0; background: white; }
+    .frame-message { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--muted); background: #fff; text-align: center; font-size: 13px; }
+    .frame-message[hidden] { display: none; }
+    .hint { margin: 10px 0 0; color: #7a867d; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 850px) {
+      .app { grid-template-columns: 245px minmax(0, 1fr); }
+      .topbar { padding-right: 16px; padding-left: 16px; }
+      .intro { padding: 20px 16px 15px; }
+      .viewer-wrap { padding: 0 16px 18px; }
+    }
+    @media (min-width: 651px) {
+      .app { min-height: 100vh; height: auto; }
+      .sidebar { position: sticky; top: 0; height: 100vh; min-height: 100vh; overflow: hidden; }
+      .side-content { min-height: 0; overflow: hidden; }
+      .screen-list { min-height: 0; }
+      .workspace { min-height: 100vh; height: auto; overflow: visible; }
+      .viewer-wrap, .frame-shell { flex: initial; min-height: 0; }
+      .frame-shell { height: auto; }
+      iframe { height: 100vh; min-height: 0; }
+    }
+    @media (max-width: 650px) {
+      .app { display: block; height: auto; }
+      .sidebar { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 13px 15px; }
+      .side-content { padding: 12px 14px; }
+      .module-title { margin-top: 13px; }
+      .modules { max-height: 76px; }
+      .screen-list { display: block; max-height: 180px; }
+      .side-footer { display: none; }
+      .topbar { min-height: 54px; }
+      .crumb { display: none; }
+      .topbar { justify-content: flex-end; }
+      .intro-row { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .viewer-wrap { min-height: 0; }
+      .frame-shell, iframe { min-height: 350px; }
+      .viewer-path { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Explorador de pantallas del Administrador">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌱</div>
+        <div>
+          <p class="brand-name">AgroSmart</p>
+          <p class="brand-caption">Portal Administrador</p>
+        </div>
+      </div>
+      <div class="side-content">
+        <label class="search-label" for="search">Buscar una pantalla</label>
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input class="search" id="search" type="search" placeholder="Ej. inicio de sesión, parcelas..." autocomplete="off">
+        </div>
+        <p class="module-title">Módulos disponibles</p>
+        <div class="modules" id="modules" aria-label="Filtrar por módulo"></div>
+        <div class="screen-heading">
+          <p class="module-title">Pantallas</p>
+          <span class="count" id="count"></span>
+        </div>
+        <nav class="screen-list" id="screen-list" aria-label="Pantallas disponibles"></nav>
+        <div class="side-footer">Pantallas de muestra incluidas en esta carpeta. No se conectan a una base de datos.</div>
+      </div>
+    </aside>
+    <main class="workspace">
+      <header class="topbar">
+        <div class="crumb">AgroSmart <span aria-hidden="true">/</span> <strong id="module-crumb">Inicio de sesión</strong></div>
+        <div class="top-actions">
+          <button class="icon-button" id="reload" type="button" title="Recargar pantalla" aria-label="Recargar pantalla">↻ <span>Recargar</span></button>
+          <a class="open-button" id="open-original" href="#" target="_blank" rel="noopener">↗ <span>Abrir pantalla</span></a>
+        </div>
+      </header>
+      <section class="intro">
+        <p class="eyebrow">Prototipos del Administrador</p>
+        <div class="intro-row">
+          <div>
+            <h1 id="screen-title">Cargando pantallas…</h1>
+            <p id="screen-description">Selecciona un módulo o busca una pantalla para explorar los diseños incluidos en esta carpeta.</p>
+          </div>
+          <span class="screen-position" id="position"></span>
+        </div>
+      </section>
+      <section class="viewer-wrap" aria-label="Vista previa de la pantalla">
+        <div class="viewer-bar">
+          <div class="viewer-label"><span class="status-dot" aria-hidden="true"></span><span>Vista previa</span><span class="viewer-path" id="viewer-path"></span></div>
+          <div class="viewer-nav">
+            <button type="button" class="fullscreen-button" id="fullscreen" title="Ver la pantalla a tamaño completo" aria-label="Ver la pantalla a tamaño completo">⛶ <span>Pantalla completa</span></button>
+            <button type="button" id="previous" title="Pantalla anterior" aria-label="Pantalla anterior">←</button>
+            <button type="button" id="next" title="Pantalla siguiente" aria-label="Pantalla siguiente">→</button>
+          </div>
+        </div>
+        <div class="frame-shell" id="frame-shell">
+          <div class="frame-message" id="frame-message">Preparando la vista previa…</div>
+          <button type="button" class="fullscreen-exit" id="fullscreen-exit">Salir de pantalla completa</button>
+          <iframe id="preview" title="Vista previa del prototipo" loading="eager"></iframe>
+        </div>
+        <p class="hint">Desplázate hacia abajo para recorrer la vista completa. Usa «Pantalla completa» para ampliarla. Los formularios son prototipos visuales; no autentican ni guardan información real.</p>
+      </section>
+    </main>
+  </div>
+  <script src="./screens.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const screens = (Array.isArray(window.AGROSMART_SCREENS) ? window.AGROSMART_SCREENS : [])
+        .filter(function (screen) { return screen.module !== "rep"; });
+      const search = document.getElementById("search");
+      const moduleList = document.getElementById("modules");
+      const screenList = document.getElementById("screen-list");
+      const count = document.getElementById("count");
+      const selectedTitle = document.getElementById("screen-title");
+      const selectedDescription = document.getElementById("screen-description");
+      const moduleCrumb = document.getElementById("module-crumb");
+      const position = document.getElementById("position");
+      const viewerPath = document.getElementById("viewer-path");
+      const openOriginal = document.getElementById("open-original");
+      const message = document.getElementById("frame-message");
+      const frameShell = document.getElementById("frame-shell");
+      const fullscreenButton = document.getElementById("fullscreen");
+      const fullscreenExit = document.getElementById("fullscreen-exit");
+      let preview = document.getElementById("preview");
+      let activeModule = "todos";
+      let current = null;
+      const moduleNames = {
+        aut: "Inicio de sesión", rec: "Recuperación de acceso", ses: "Sesión",
+        das: "Dashboard", cfg: "Perfil y configuración", fin: "Información de fincas",
+        par: "Parcelas", emp: "Empleados", pro: "Proveedores", cul: "Cultivos",
+        pre: "Preparación del terreno", sie: "Siembras", pla: "Control de plagas",
+        sus: "Sustratos y mezclas", prc: "Procesos de cultivo", sue: "Análisis del suelo",
+        prd: "Producción y cosechas", ins: "Insumos", sem: "Semillas",
+        maq: "Maquinaria y herramientas", ven: "Ventas", com: "Compradores",
+        fac: "Facturas de compra", nom: "Nómina", not: "Notificaciones",
+        rep: "Reportes"
+      };
+      const moduleOrder = [
+        "aut", "rec", "ses", "das", "fin", "par", "emp", "pro", "cul", "pre",
+        "sie", "pla", "sus", "prc", "sue", "prd", "ins", "sem", "maq", "ven",
+        "com", "fac", "nom", "not", "rep", "cfg"
+      ];
+
+      function normalized(text) {
+        return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+
+      function screenUrl(screen) {
+        return screen.path.split("/").map(encodeURIComponent).join("/");
+      }
+
+      function visibleScreens() {
+        const query = normalized(search.value.trim());
+        return screens.filter(function (screen) {
+          const matchesModule = activeModule === "todos" || screen.module === activeModule;
+          const matchesQuery = !query || normalized(screen.name + " " + screen.title + " " + moduleNames[screen.module]).includes(query);
+          return matchesModule && matchesQuery;
+        });
+      }
+
+      function applyAdminAuthLayout(doc) {
+        if (doc.body.dataset.adminAuthLayout === "true") return;
+
+        const card = doc.querySelector("body > div.w-full.max-w-md") || doc.querySelector("body .w-full.max-w-md");
+        if (!card) return;
+
+        const shell = doc.createElement("main");
+        shell.className = "agrosmart-auth-shell";
+
+        const hero = doc.createElement("section");
+        hero.className = "agrosmart-auth-hero";
+        hero.setAttribute("aria-label", "AgroSmart para administradores de finca");
+        hero.innerHTML = [
+          '<div class="agrosmart-auth-hero-top">',
+          '  <div class="agrosmart-auth-hero-brand"><span class="material-symbols-outlined">eco</span><strong>AgroSmart</strong></div>',
+          '  <span class="agrosmart-auth-hero-tag">ADMINISTRADOR DE FINCA</span>',
+          '</div>',
+          '<div class="agrosmart-auth-hero-copy">',
+          '  <p>GESTIÓN AGRÍCOLA DE TU FINCA</p>',
+          '  <h1>Todo tu campo, bajo control</h1>',
+          '  <span>Administra parcelas, cultivos y equipos desde un solo lugar, con la información de tu finca siempre a mano.</span>',
+          '</div>',
+          '<div class="agrosmart-auth-features">',
+          '  <article><span class="material-symbols-outlined">agriculture</span><strong>Gestión de parcelas</strong><p>Organiza y consulta las áreas de cultivo de tu finca.</p></article>',
+          '  <article><span class="material-symbols-outlined">psychiatry</span><strong>Operación agrícola</strong><p>Da seguimiento a cultivos, siembras y cosechas.</p></article>',
+          '  <article><span class="material-symbols-outlined">monitoring</span><strong>Seguimiento</strong><p>Revisa la actividad y los reportes de tu finca.</p></article>',
+          '</div>'
+        ].join("");
+
+        const panel = doc.createElement("section");
+        panel.className = "agrosmart-auth-panel";
+        panel.setAttribute("aria-label", "Acceso a AgroSmart");
+
+        const mobileBrand = doc.createElement("div");
+        mobileBrand.className = "agrosmart-auth-mobile-brand";
+        const brand = Array.from(card.children).find(function (child) {
+          return child.querySelector("h1") && child.textContent.indexOf("AgroSmart") !== -1;
+        });
+        if (brand) {
+          mobileBrand.appendChild(brand);
+        } else {
+          mobileBrand.innerHTML = '<span class="material-symbols-outlined">eco</span><strong>AgroSmart</strong><span>Administrador de finca</span>';
+        }
+
+        const heading = card.querySelector("h2");
+        const headingBlock = heading && heading.parentElement.parentElement === card ? heading.parentElement : null;
+        if (headingBlock) {
+          const icon = doc.createElement("div");
+          icon.className = "agrosmart-auth-card-icon";
+          icon.innerHTML = '<span class="material-symbols-outlined">eco</span>';
+          card.insertBefore(icon, headingBlock);
+        }
+        card.classList.add("agrosmart-auth-card");
+
+        const original = doc.createElement("div");
+        original.className = "agrosmart-auth-original";
+        while (doc.body.firstChild) original.appendChild(doc.body.firstChild);
+        panel.appendChild(mobileBrand);
+        panel.appendChild(original);
+        shell.appendChild(hero);
+        shell.appendChild(panel);
+        doc.body.replaceChildren(shell);
+        doc.body.classList.add("agrosmart-auth-page");
+        doc.body.dataset.adminAuthLayout = "true";
+      }
+
+      function renderAdminDashboardView(doc, screen) {
+        if (doc.body.dataset.adminDashboardView === screen.id) return;
+
+        const dashboard = doc.querySelector("main.flex-1.pt-20") || doc.querySelector(".pl-72 main");
+        if (!dashboard) return;
+
+        function metric(label, value, detail, icon) {
+          return '<article class="dash-card dash-metric"><span class="dash-icon material-symbols-outlined">' + icon + '</span><p class="dash-label">' + label + '</p><strong class="dash-value">' + value + '</strong><p class="dash-detail">' + detail + '</p></article>';
+        }
+
+        function panel(title, body, icon) {
+          return '<section class="dash-card"><h2 class="dash-panel-title"><span class="material-symbols-outlined">' + icon + '</span>' + title + '</h2>' + body + '</section>';
+        }
+
+        function grid(columns, content) {
+          return '<div class="dash-grid dash-grid-' + columns + '">' + content + '</div>';
+        }
+
+        function filter(label, value) {
+          return '<div class="dash-filter"><span class="material-symbols-outlined">filter_alt</span><span><b>' + label + ':</b> ' + value + '</span><span class="dash-filter-scope">Finca La Esperanza · Parcela P-05</span></div>';
+        }
+
+        const viewNumber = Number((screen.id.match(/^das_(\d+)/) || [])[1]);
+        let viewTitle = "Resumen de mi finca";
+        let viewDescription = "Indicadores de la finca y parcela asignadas a esta cuenta.";
+        let filterSummary = "";
+        let content = "";
+
+        switch (viewNumber) {
+          case 1:
+            content = grid(3,
+              metric("Finca asignada", "La Esperanza", "Única finca autorizada", "holiday_village") +
+              metric("Parcela asignada", "P-05", "Aguacate Hass", "grid_view") +
+              metric("Última actividad", "Siembra completada", "Hoy · 09:20", "event_note")
+            ) + grid(2,
+              panel("Actividad de la parcela", '<p class="dash-copy">Siembra completada de <b>Aguacate Hass</b> en Parcela P-05.</p><p class="dash-muted">Registrada hoy a las 09:20.</p>', "event_available") +
+              panel("Avisos de Parcela P-05", '<p class="dash-empty-inline">No hay avisos pendientes para la parcela asignada.</p>', "notifications_active")
+            );
+            break;
+          case 2:
+            viewTitle = "Indicadores de mi finca";
+            viewDescription = "Resumen limitado a Finca La Esperanza; no incluye otras fincas.";
+            content = grid(4,
+              metric("Producción", "1.520 kg", "Aguacate Hass · P-05", "agriculture") +
+              metric("Ventas", "$38,4 M", "Ingresos de la finca", "point_of_sale") +
+              metric("Empleados", "18", "Personal de la finca", "badge") +
+              metric("Insumos", "34", "Insumos registrados", "inventory_2")
+            ) + panel("Alcance del resumen", '<p class="dash-copy">Todos los indicadores mostrados pertenecen a <b>Finca La Esperanza</b>. La información de otras fincas no está incluida.</p>', "verified_user");
+            break;
+          case 3:
+            viewTitle = "Sin información registrada";
+            viewDescription = "Todavía no hay datos operativos para la finca asignada.";
+            content = '<section class="dash-state"><span class="material-symbols-outlined">analytics</span><h2>No hay datos para mostrar</h2><p>Cuando registres actividad en Finca La Esperanza o Parcela P-05, sus indicadores aparecerán aquí.</p></section>';
+            break;
+          case 4:
+            viewTitle = "Mi finca asignada";
+            viewDescription = "Detalle del acceso de esta cuenta administradora.";
+            content = grid(2,
+              panel("Finca La Esperanza", '<p class="dash-copy">Finca asignada a tu cuenta.</p><span class="dash-status">Acceso autorizado</span>', "holiday_village") +
+              panel("Parcela P-05", '<p class="dash-copy">Cultivo: <b>Aguacate Hass</b></p><span class="dash-status">Parcela asignada</span>', "grid_view")
+            );
+            break;
+          case 5:
+            viewTitle = "Fincas asignadas a mi cuenta";
+            viewDescription = "La vista respeta la asignación del administrador y no amplía el acceso.";
+            content = panel("Alcance disponible", '<p class="dash-copy">Esta cuenta tiene acceso a <b>Finca La Esperanza</b> y a la <b>Parcela P-05</b>. No se muestran ni se comparan fincas de otros administradores.</p><span class="dash-status">Una finca autorizada</span>', "lock");
+            break;
+          case 6:
+            viewTitle = "Cargando indicadores";
+            viewDescription = "Consultando información de la finca asignada.";
+            content = '<section class="dash-card dash-loading" aria-busy="true"><div class="dash-skeleton dash-skeleton-title"></div><div class="dash-grid dash-grid-3"><div class="dash-skeleton dash-skeleton-card"></div><div class="dash-skeleton dash-skeleton-card"></div><div class="dash-skeleton dash-skeleton-card"></div></div><p>Obteniendo indicadores de Finca La Esperanza…</p></section>';
+            break;
+          case 7:
+            viewTitle = "No se pudieron cargar las estadísticas";
+            viewDescription = "La información no está disponible en este momento.";
+            content = '<section class="dash-state dash-state-error" role="alert"><span class="material-symbols-outlined">error</span><h2>Error al cargar los indicadores</h2><p>No fue posible obtener los datos de Finca La Esperanza.</p><button class="dash-action" type="button" data-retry-dashboard>Reintentar</button></section>';
+            break;
+          case 8:
+            viewTitle = "Resumen del periodo";
+            viewDescription = "Indicadores de la finca y parcela para el periodo seleccionado.";
+            filterSummary = filter("Periodo aplicado", "Trimestre actual");
+            content = grid(3,
+              metric("Producción", "1.520 kg", "Aguacate Hass · P-05", "agriculture") +
+              metric("Ventas", "$38,4 M", "Finca La Esperanza", "point_of_sale") +
+              metric("Gastos y compras", "$21,15 M", "Finca La Esperanza", "payments")
+            );
+            break;
+          case 9:
+            viewTitle = "Indicadores por finca";
+            viewDescription = "El filtro queda limitado a la finca autorizada.";
+            filterSummary = filter("Finca autorizada", "Finca La Esperanza");
+            content = grid(3,
+              metric("Producción del cultivo asignado", "1.520 kg", "Aguacate Hass · P-05", "agriculture") +
+              metric("Ventas de la finca", "$38,4 M", "Periodo de referencia", "point_of_sale") +
+              metric("Personal", "18", "Finca La Esperanza", "badge")
+            );
+            break;
+          case 10:
+            viewTitle = "Indicadores por cultivo";
+            viewDescription = "Solo se muestra el cultivo de la parcela asignada.";
+            filterSummary = filter("Cultivo aplicado", "Aguacate Hass · Parcela P-05");
+            content = grid(2,
+              metric("Producción registrada", "1.520 kg", "Aguacate Hass", "agriculture") +
+              metric("Superficie del cultivo", "14,0 ha", "Finca La Esperanza", "landscape")
+            ) + panel("Cultivo seleccionado", '<p class="dash-copy"><b>Aguacate Hass</b> en Parcela P-05. No se incluyen métricas de otros cultivos.</p>', "filter_alt");
+            break;
+          case 11:
+            viewTitle = "Sin resultados para estos filtros";
+            viewDescription = "No hay registros coincidentes dentro del alcance autorizado.";
+            filterSummary = filter("Filtros", "Finca La Esperanza · Parcela P-05 · Últimos 7 días");
+            content = '<section class="dash-state"><span class="material-symbols-outlined">filter_list_off</span><h2>No encontramos resultados</h2><p>Prueba con otro periodo. La finca y la parcela asignadas no se pueden cambiar desde este panel.</p></section>';
+            break;
+          case 12:
+            viewTitle = "Indicadores de mi parcela";
+            viewDescription = "Detalle de la única parcela asignada a esta cuenta.";
+            content = grid(3,
+              metric("Parcela", "P-05", "Finca La Esperanza", "grid_view") +
+              metric("Cultivo", "Aguacate Hass", "Cultivo asignado", "psychiatry") +
+              metric("Superficie", "14,0 ha", "Parcela P-05", "landscape")
+            ) + panel("Estado operativo", '<p class="dash-copy">La vista corresponde exclusivamente a Parcela P-05.</p><span class="dash-status">En seguimiento</span>', "task_alt");
+            break;
+          case 13:
+            viewTitle = "Resumen del cultivo asignado";
+            viewDescription = "Información de Aguacate Hass en Parcela P-05.";
+            content = grid(3,
+              metric("Cultivo", "Aguacate Hass", "Parcela P-05", "psychiatry") +
+              metric("Superficie", "14,0 ha", "Finca La Esperanza", "landscape") +
+              metric("Producción", "1.520 kg", "Periodo de referencia", "agriculture")
+            );
+            break;
+          case 14:
+            viewTitle = "Resumen de producción";
+            viewDescription = "Producción del cultivo y parcela asignados.";
+            content = grid(2,
+              metric("Producción del periodo", "1.520 kg", "Aguacate Hass · Parcela P-05", "agriculture") +
+              metric("Periodo", "Trimestre actual", "Finca La Esperanza", "date_range")
+            ) + panel("Detalle", '<p class="dash-copy">El indicador muestra únicamente la producción asociada a Aguacate Hass en la parcela asignada.</p>', "info");
+            break;
+          case 15:
+            viewTitle = "Resumen de empleados";
+            viewDescription = "Personal vinculado a Finca La Esperanza.";
+            content = grid(2,
+              metric("Empleados activos", "18", "Finca La Esperanza", "badge") +
+              metric("Seguridad social", "100%", "Personal reportado", "verified_user")
+            ) + panel("Alcance", '<p class="dash-copy">El resumen corresponde al personal de la finca asignada, no a usuarios de otras fincas.</p>', "groups");
+            break;
+          case 16:
+            viewTitle = "Resumen de inventario";
+            viewDescription = "Existencias de insumos y semillas de la finca asignada.";
+            content = grid(3,
+              metric("Insumos vigentes", "34", "Finca La Esperanza", "inventory_2") +
+              metric("Lotes de semillas", "12", "Finca La Esperanza", "grain") +
+              metric("Próximos a vencer", "2", "Requieren revisión", "warning")
+            );
+            break;
+          case 17:
+            viewTitle = "Resumen de ventas e ingresos";
+            viewDescription = "Ingresos reportados por Finca La Esperanza.";
+            content = grid(2,
+              metric("Ingresos del periodo", "$38.400.000 COP", "Finca La Esperanza", "point_of_sale") +
+              metric("Margen reportado", "+14%", "Según el resumen de la finca", "trending_up")
+            ) + panel("Alcance del indicador", '<p class="dash-copy">Este resumen corresponde a la finca asignada y no mezcla ventas de otras fincas.</p>', "receipt_long");
+            break;
+          case 18:
+            viewTitle = "Resumen de gastos y compras";
+            viewDescription = "Egresos reportados por Finca La Esperanza.";
+            content = grid(2,
+              metric("Compras y nómina", "$21.150.000 COP", "Finca La Esperanza", "payments") +
+              metric("Periodo", "Trimestre actual", "Datos de la finca asignada", "date_range")
+            ) + panel("Detalle del resumen", '<p class="dash-copy">El valor reúne compras y nómina registradas en Finca La Esperanza.</p>', "receipt_long");
+            break;
+          case 19:
+            viewTitle = "Alertas agrícolas";
+            viewDescription = "Avisos exclusivos de Parcela P-05.";
+            content = '<section class="dash-state"><span class="material-symbols-outlined">notifications_active</span><h2>No hay alertas para Parcela P-05</h2><p>Las alertas de otras parcelas no se muestran en este panel.</p></section>';
+            break;
+          case 20:
+            viewTitle = "Actividades recientes";
+            viewDescription = "Actividad registrada en la parcela asignada.";
+            content = panel("Parcela P-05", '<ul class="dash-activity"><li><span class="dash-status-dot"></span><span><b>Siembra completada</b><small>Aguacate Hass · Finca La Esperanza</small></span><time>Hoy · 09:20</time></li></ul>', "history");
+            break;
+          case 21:
+            viewTitle = "Rendimiento de mi parcela";
+            viewDescription = "Seguimiento de Aguacate Hass en P-05, sin comparaciones con otras parcelas.";
+            content = grid(2,
+              metric("Producción registrada", "1.520 kg", "Parcela P-05", "agriculture") +
+              metric("Cultivo", "Aguacate Hass", "Finca La Esperanza", "psychiatry")
+            ) + panel("Alcance del rendimiento", '<p class="dash-copy">Los datos se muestran para la parcela asignada. No se presentan rankings ni comparaciones con otras fincas.</p>', "insights");
+            break;
+          case 22:
+            viewTitle = "Gráfico de producción";
+            viewDescription = "Producción de un solo cultivo: Aguacate Hass en Parcela P-05.";
+            content = panel("Producción del periodo", '<div class="dash-chart-row"><span>Aguacate Hass · P-05</span><strong>1.520 kg</strong></div><div class="dash-chart-track"><span style="width:100%"></span></div><p class="dash-muted">Serie única: parcela asignada.</p>', "bar_chart");
+            break;
+          case 23:
+            viewTitle = "Gráfico de ventas y gastos";
+            viewDescription = "Comparación de ingresos y egresos de la finca asignada.";
+            content = panel("Finca La Esperanza", '<div class="dash-chart-row"><span>Ventas e ingresos</span><strong>$38,4 M</strong></div><div class="dash-chart-track"><span style="width:100%"></span></div><div class="dash-chart-row"><span>Compras y nómina</span><strong>$21,15 M</strong></div><div class="dash-chart-track dash-chart-track-muted"><span style="width:55%"></span></div><p class="dash-muted">Mismo periodo de referencia · únicamente la finca asignada.</p>', "monitoring");
+            break;
+          case 24:
+            viewTitle = "Detalle: producción del periodo";
+            viewDescription = "Desglose del indicador seleccionado.";
+            filterSummary = filter("Indicador", "Producción del periodo");
+            content = grid(2,
+              metric("Valor", "1.520 kg", "Aguacate Hass · P-05", "agriculture") +
+              metric("Periodo", "Trimestre actual", "Finca La Esperanza", "date_range")
+            ) + panel("Contexto", '<p class="dash-copy">El valor corresponde al cultivo asignado. No incluye producción de otros cultivos o fincas.</p>', "info");
+            break;
+          case 25:
+            viewTitle = "Exportar estadísticas de mi finca";
+            viewDescription = "La exportación queda restringida al alcance asignado.";
+            filterSummary = filter("Alcance de exportación", "Finca La Esperanza · Parcela P-05");
+            content = panel("Preparar archivo", '<label class="dash-label" for="export-format">Formato</label><select class="dash-select" id="export-format"><option value="csv">CSV</option></select><p class="dash-copy">Se incluirán los indicadores de Aguacate Hass y de la finca asignada para el trimestre actual.</p><button class="dash-action" type="button" data-export-csv>Descargar CSV de muestra</button><p class="dash-export-status" id="export-status" aria-live="polite"></p>', "download");
+            break;
+          default:
+            content = '<section class="dash-state"><h2>Vista de indicadores</h2><p>Finca La Esperanza · Parcela P-05 · Aguacate Hass.</p></section>';
+        }
+
+        dashboard.classList.add("agrosmart-dashboard-main");
+        dashboard.innerHTML = [
+          '<div class="dash-heading"><div><p class="dash-eyebrow">' + screen.name + '</p><h1>' + viewTitle + '</h1><p>' + viewDescription + '</p></div><span class="dash-access"><span class="material-symbols-outlined">verified_user</span>Acceso asignado</span></div>',
+          '<div class="dash-scope"><span><small>Finca asignada</small><b>Finca La Esperanza</b></span><span><small>Parcela asignada</small><b>P-05 · Aguacate Hass</b></span></div>',
+          filterSummary,
+          content,
+          '<p class="dash-note">Datos ilustrativos del prototipo · Alcance: Finca La Esperanza y Parcela P-05.</p>'
+        ].filter(Boolean).join("");
+
+        Array.from(doc.querySelectorAll("nav span")).forEach(function (item) {
+          if (item.textContent.trim() === "Reportes de mis fincas") item.textContent = "Reportes de mi finca";
+        });
+        doc.body.dataset.adminDashboardView = screen.id;
+      }
+
+      function navigateToLogin() {
+        const loginScreen = screens.find(function (item) { return item.id === "aut_01_pantalla_inicial_de_inicio_de_sesi_n"; });
+        if (!loginScreen) {
+          message.hidden = false;
+          message.textContent = "No se encontró la pantalla de inicio de sesión en el catálogo.";
+          return;
+        }
+        selectScreen(loginScreen, true);
+        window.scrollTo(0, 0);
+      }
+
+      function navigateToRecovery() {
+        const recoveryScreen = screens.find(function (item) { return item.id === "rec_01_pantalla_inicial_de_recuperaci_n"; });
+        if (!recoveryScreen) {
+          message.hidden = false;
+          message.textContent = "No se encontró la pantalla de recuperación en el catálogo.";
+          return;
+        }
+        selectScreen(recoveryScreen, true);
+        window.scrollTo(0, 0);
+      }
+
+      function wireLoginNavigation(doc) {
+        if (doc.body.dataset.adminLoginNavigation === "true") return;
+        const loginLabels = ["ir al inicio de sesión", "abrir inicio de sesión", "iniciar sesión nuevamente", "iniciar sesión", "volver al inicio de sesión", "regresar al inicio de sesión"];
+        const recoveryLabels = ["¿olvidaste tu contraseña?", "olvidaste tu contraseña", "recuperar contraseña"];
+        Array.from(doc.querySelectorAll("a, button")).forEach(function (element) {
+          const label = element.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
+          if (recoveryLabels.indexOf(label) >= 0) {
+            element.addEventListener("click", function (event) {
+              event.preventDefault();
+              navigateToRecovery();
+            });
+            return;
+          }
+          if (loginLabels.indexOf(label) < 0) return;
+          element.addEventListener("click", function (event) {
+            event.preventDefault();
+            navigateToLogin();
+          });
+        });
+        doc.body.dataset.adminLoginNavigation = "true";
+      }
+
+      function wireLoginForm(doc) {
+        const form = doc.querySelector("form");
+        if (!form) return;
+        const email = doc.getElementById("email");
+        const password = doc.getElementById("password");
+        if (email) email.required = true;
+        if (password) password.required = true;
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          let status = doc.getElementById("auth-login-status");
+          if (!status) {
+            status = doc.createElement("p");
+            status.id = "auth-login-status";
+            status.className = "agrosmart-auth-status";
+            status.setAttribute("role", "status");
+            status.setAttribute("aria-live", "polite");
+            form.insertAdjacentElement("afterend", status);
+          }
+          status.textContent = "Inicio de sesión de muestra: no hay un servicio de autenticación conectado.";
+        });
+      }
+
+      function wireRecoveryForm(doc) {
+        const form = doc.querySelector("form");
+        if (!form) return;
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          let status = doc.getElementById("auth-recovery-status");
+          if (!status) {
+            status = doc.createElement("p");
+            status.id = "auth-recovery-status";
+            status.className = "agrosmart-auth-status";
+            status.setAttribute("role", "status");
+            status.setAttribute("aria-live", "polite");
+            form.insertAdjacentElement("afterend", status);
+          }
+          status.textContent = "Recuperación de muestra: no se envía ningún correo sin un servicio conectado.";
+        });
+      }
+
+      function wirePasswordVisibility(doc) {
+        if (doc.body.dataset.adminPasswordVisibility === "true") return;
+        Array.from(doc.querySelectorAll('button[aria-label*="contraseña"]')).forEach(function (button) {
+          const input = button.parentElement && button.parentElement.querySelector('input[type="password"], input[type="text"]');
+          if (!input) return;
+          button.addEventListener("click", function () {
+            const showPassword = input.type === "password";
+            input.type = showPassword ? "text" : "password";
+            button.setAttribute("aria-label", showPassword ? "Ocultar contraseña" : "Mostrar contraseña");
+            const icon = button.querySelector(".material-symbols-outlined");
+            if (icon) icon.textContent = showPassword ? "visibility_off" : "visibility";
+          });
+        });
+        doc.body.dataset.adminPasswordVisibility = "true";
+      }
+
+      function wireDashboardActions(doc) {
+        const retry = doc.querySelector("[data-retry-dashboard]");
+        if (retry) retry.addEventListener("click", function () {
+          const dashboard = screens.find(function (item) { return item.id === "das_01_dashboard_cargado_correctamente"; });
+          if (dashboard) selectScreen(dashboard, true);
+        });
+
+        const exportButton = doc.querySelector("[data-export-csv]");
+        if (exportButton) exportButton.addEventListener("click", function () {
+          const rows = [
+            ["Indicador", "Valor", "Alcance"],
+            ["Producción de Aguacate Hass", "1520 kg", "Parcela P-05 - Finca La Esperanza"],
+            ["Ventas del periodo", "$38.400.000 COP", "Finca La Esperanza"],
+            ["Compras y nómina", "$21.150.000 COP", "Finca La Esperanza"]
+          ].map(function (row) { return row.join(","); }).join("\r\n");
+          const blob = new Blob(["\uFEFF" + rows], { type: "text/csv;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = doc.createElement("a");
+          link.href = url;
+          link.download = "agrosmart-finca-la-esperanza.csv";
+          link.click();
+          URL.revokeObjectURL(url);
+          const status = doc.getElementById("export-status");
+          if (status) status.textContent = "Archivo de muestra descargado.";
+        });
+      }
+
+      function applyAdminTheme(frame, screen) {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.head || !doc.body) throw new Error("No se pudo acceder al contenido de la pantalla.");
+          const signedOutView = screen.module === "ses" && /^ses_0[4-7]/.test(screen.id);
+          if (screen.module !== "aut" && screen.module !== "rec" && !signedOutView) return;
+          const style = doc.createElement("style");
+          style.textContent = [
+            "body{min-height:100vh!important;min-height:100dvh!important;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif!important;color:#121e18!important}",
+            ".bg-primary,.bg-primary-container{background-color:#1e4d2b!important}",
+            ".text-primary,.text-primary-container{color:#1e4d2b!important}",
+            ".border-primary,.border-primary-container{border-color:#1e4d2b!important}",
+            ".ring-primary{--tw-ring-color:#1e4d2b!important}",
+            ".hover\\:bg-primary-hover:hover,.hover\\:bg-primary:hover{background-color:#023616!important}",
+            ".text-secondary{color:#416652!important}",
+            ".text-text-primary,.text-on-surface{color:#121e18!important}",
+            ".text-text-secondary,.text-on-surface-variant{color:#414941!important}",
+            ".bg-neutral,.bg-surface,.bg-background{background-color:#f7f9f8!important}",
+            ".bg-surface-dim{background-color:#f1f4f2!important}",
+            ".bg-surface-container-low{background-color:#fafcfb!important}",
+            ".bg-surface-container{background-color:#f1f4f2!important}",
+            ".bg-surface-container-high{background-color:#e9eeeb!important}",
+            ".bg-surface-container-highest{background-color:#e1e8e4!important}",
+            ".bg-surface-container-lowest{background-color:#fff!important}",
+            ".bg-secondary-container{background-color:#e7f0e9!important}",
+            ".border-border,.border-outline-variant{border-color:#c1c9be!important}",
+            ".text-outline,.text-outline-variant{color:#717970!important}",
+            "input:focus-visible,button:focus-visible,a:focus-visible{--tw-ring-color:#1e4d2b!important}",
+            ".agrosmart-dashboard-main{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;min-height:960px!important;max-width:none!important;margin:0 auto!important;padding:88px 24px 24px!important}",
+            ".agrosmart-dashboard-main>:not([hidden])~:not([hidden]){margin-top:0!important}",
+            ".dash-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}",
+            ".dash-eyebrow{margin:0 0 6px;color:#416652;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}",
+            ".dash-heading h1{margin:0;color:#121e18;font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.2}",
+            ".dash-heading>div>p:last-child{margin:7px 0 0;color:#58665c;font-size:13px;line-height:1.5}",
+            ".dash-access{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #d8e2d9;border-radius:999px;color:#416652;background:#fff;font-size:12px;white-space:nowrap}",
+            ".dash-access .material-symbols-outlined{font-size:17px}",
+            ".dash-scope{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px;border:1px solid #dfe7df;border-radius:14px;background:#fff}",
+            ".dash-scope span{display:grid;gap:3px}",
+            ".dash-scope small,.dash-label{color:#717970;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}",
+            ".dash-scope b{color:#17231c;font-size:14px}",
+            ".dash-filter{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 15px;border:1px solid #d5e4d8;border-radius:12px;color:#26382d;background:#edf5ee;font-size:13px}",
+            ".dash-filter>.material-symbols-outlined{color:#1e4d2b;font-size:19px}",
+            ".dash-filter-scope{margin-left:auto;color:#58665c;font-size:12px}",
+            ".dash-grid{display:grid;gap:14px}",
+            ".dash-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}",
+            ".dash-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}",
+            ".dash-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}",
+            ".dash-card{min-width:0;padding:19px;border:1px solid #dfe7df;border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(32,54,39,.04)}",
+            ".dash-metric{position:relative;min-height:150px;padding-top:48px}",
+            ".dash-icon{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#1e4d2b;background:#e7f0e9;font-size:19px}",
+            ".dash-metric .dash-label{margin:0 0 8px}",
+            ".dash-value{display:block;color:#17231c;font-size:clamp(20px,2vw,27px);line-height:1.25;overflow-wrap:anywhere}",
+            ".dash-detail,.dash-muted{margin:7px 0 0;color:#717970;font-size:12px;line-height:1.5}",
+            ".dash-panel-title{display:flex;align-items:center;gap:9px;margin:0 0 14px;color:#17231c;font-size:16px;font-weight:650}",
+            ".dash-panel-title .material-symbols-outlined{color:#1e4d2b;font-size:20px}",
+            ".dash-copy{margin:0;color:#414941;font-size:14px;line-height:1.65}",
+            ".dash-status{display:inline-flex;margin-top:12px;padding:5px 10px;border-radius:999px;color:#1e4d2b;background:#e7f0e9;font-size:11px;font-weight:650}",
+            ".dash-empty-inline{margin:0;padding:13px;border-radius:10px;color:#58665c;background:#f1f4f2;font-size:13px;line-height:1.5}",
+            ".dash-state{display:flex;min-height:250px;flex-direction:column;align-items:center;justify-content:center;padding:32px;border:1px solid #dfe7df;border-radius:15px;background:#fff;text-align:center}",
+            ".dash-state>.material-symbols-outlined{color:#416652;font-size:34px}",
+            ".dash-state h2{margin:12px 0 5px;color:#17231c;font-size:19px}",
+            ".dash-state p{max-width:520px;margin:0;color:#58665c;font-size:13px;line-height:1.6}",
+            ".dash-state-error{border-color:#f0d0cc;background:#fffafa}",
+            ".dash-state-error>.material-symbols-outlined{color:#a5362d}",
+            ".dash-action{min-height:40px;margin-top:16px;padding:9px 15px;border:0;border-radius:10px;color:#fff;background:#1e4d2b;font-size:13px;font-weight:650}",
+            ".dash-action:hover{background:#023616}",
+            ".dash-loading{display:grid;gap:15px}",
+            ".dash-loading>p{margin:0;color:#58665c;font-size:13px}",
+            ".dash-skeleton{border-radius:10px;background:linear-gradient(90deg,#edf1ed,#f8faf8,#edf1ed);background-size:200% 100%;animation:dash-shimmer 1.4s infinite}",
+            ".dash-skeleton-title{width:45%;height:22px}",
+            ".dash-skeleton-card{height:115px}",
+            "@keyframes dash-shimmer{to{background-position:-200% 0}}",
+            ".dash-activity{margin:0;padding:0;list-style:none}",
+            ".dash-activity li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #edf1ed}",
+            ".dash-activity li:first-child{border-top:0}",
+            ".dash-activity small{display:block;margin-top:3px;color:#717970;font-size:12px}",
+            ".dash-activity time{margin-left:auto;color:#717970;font-size:12px;white-space:nowrap}",
+            ".dash-status-dot{width:9px;height:9px;flex:0 0 auto;border-radius:50%;background:#3a8b56}",
+            ".dash-chart-row{display:flex;justify-content:space-between;gap:12px;margin:13px 0 8px;color:#414941;font-size:13px}",
+            ".dash-chart-track{height:12px;overflow:hidden;border-radius:999px;background:#edf1ed}",
+            ".dash-chart-track span{display:block;height:100%;border-radius:inherit;background:#1e4d2b}",
+            ".dash-chart-track-muted span{background:#88a58e}",
+            ".dash-select{display:block;width:100%;max-width:260px;height:40px;margin-top:7px;padding:0 10px;border:1px solid #c1c9be;border-radius:9px;color:#17231c;background:#fff}",
+            ".dash-export-status{margin:8px 0 0;color:#1e4d2b;font-size:12px}",
+            ".dash-note{margin:0;color:#7a867d;font-size:11px;line-height:1.5}",
+            "@media(max-width:1023px){.agrosmart-dashboard-main{padding:88px 18px 22px!important}.dash-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+            "@media(max-width:700px){.agrosmart-dashboard-main{padding:80px 14px 20px!important}.dash-heading{flex-direction:column}.dash-scope,.dash-grid-2,.dash-grid-3,.dash-grid-4{grid-template-columns:minmax(0,1fr)}.dash-filter-scope{width:100%;margin-left:28px}.dash-activity li{align-items:flex-start;flex-wrap:wrap}.dash-activity time{margin-left:19px}}",
+            "@media(max-width:700px){.fixed.left-0.top-0.bottom-0.w-72{display:none!important}.pl-72{padding-left:0!important}.pl-72>header.fixed.top-0.left-72{left:0!important}.pl-72>header>div>div.flex-1.max-w-md{display:none!important}.pl-72>header>div>div.flex.items-center.gap-md.shrink-0>div.flex.items-center.gap-sm.px-sm.py-xs{display:none!important}.pl-72>header>div{justify-content:flex-end!important;padding-left:12px!important;padding-right:12px!important}}",
+            "body.agrosmart-auth-page{display:block!important;margin:0!important;padding:0!important;background:#f7f9f8!important}",
+            ".agrosmart-auth-shell{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(390px,.84fr);width:100%;min-height:100vh;min-height:100dvh;background:#f7f9f8}",
+            ".agrosmart-auth-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-height:100vh;min-height:100dvh;padding:clamp(28px,4vw,64px);color:#fff;background-color:#1e4d2b;background-image:radial-gradient(circle at 85% 12%,rgba(187,239,193,.18),transparent 28%),radial-gradient(circle at 12% 90%,rgba(192,233,207,.12),transparent 34%),linear-gradient(135deg,#1e4d2b,#023616);background-position:center;background-size:cover}",
+            ".agrosmart-auth-hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px}",
+            ".agrosmart-auth-hero-brand{display:inline-flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(12px);font-size:18px;letter-spacing:-.02em}",
+            ".agrosmart-auth-hero-brand .material-symbols-outlined{display:grid;width:34px;height:34px;place-items:center;border-radius:10px;color:#bbefc1;background:rgba(192,233,207,.2);font-size:22px}",
+            ".agrosmart-auth-hero-tag{padding:7px 11px;border:1px solid rgba(187,239,193,.25);border-radius:999px;color:#bbefc1;background:rgba(2,54,22,.4);font-size:10px;font-weight:700;letter-spacing:.08em}",
+            ".agrosmart-auth-hero-copy{max-width:620px;margin:auto 0;padding:48px 0}",
+            ".agrosmart-auth-hero-copy>p{margin:0 0 16px;color:#bbefc1;font-size:12px;font-weight:700;letter-spacing:.14em}",
+            ".agrosmart-auth-hero-copy h1{max-width:600px;margin:0 0 20px;color:#fff;font-size:clamp(36px,4.2vw,58px);font-weight:700;line-height:1.12;letter-spacing:-.04em}",
+            ".agrosmart-auth-hero-copy>span{display:block;max-width:560px;color:rgba(235,249,238,.9);font-size:17px;line-height:1.65}",
+            ".agrosmart-auth-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:24px;border-top:1px solid rgba(255,255,255,.18)}",
+            ".agrosmart-auth-features article{padding:16px 14px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px)}",
+            ".agrosmart-auth-features article>.material-symbols-outlined{display:block;margin-bottom:10px;color:#bbefc1;font-size:22px}",
+            ".agrosmart-auth-features strong{display:block;margin-bottom:6px;color:#fff;font-size:13px}",
+            ".agrosmart-auth-features article p{margin:0;color:rgba(235,249,238,.8);font-size:11px;line-height:1.5}",
+            ".agrosmart-auth-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:clamp(24px,4vw,60px);background:#f7f9f8}",
+            ".agrosmart-auth-mobile-brand{display:none}",
+            ".agrosmart-auth-original{display:flex;width:100%;justify-content:center}",
+            ".agrosmart-auth-card{width:100%;max-width:448px;margin:0!important;padding:36px 40px!important;border:1px solid rgba(193,201,190,.55)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 4px 24px -4px rgba(38,53,45,.1)!important}",
+            ".agrosmart-auth-status{margin:12px 0 0;color:#58665c;text-align:center;font-size:12px;line-height:1.5}",
+            ".agrosmart-auth-card-icon{display:grid;width:48px;height:48px;place-items:center;margin-bottom:22px;border-radius:12px;color:#1e4d2b;background:#c0e9cf}",
+            ".agrosmart-auth-card-icon .material-symbols-outlined{font-size:26px}",
+            ".agrosmart-auth-card input:not([type='checkbox']):not([type='radio']),.agrosmart-auth-card select,.agrosmart-auth-card textarea{background-color:#fff!important}",
+            ".agrosmart-auth-card .bg-primary{background-color:#1e4d2b!important}",
+            ".agrosmart-auth-card .hover\\:bg-primary:hover{background-color:#023616!important}",
+            ".agrosmart-auth-mobile-brand .w-11,.agrosmart-auth-mobile-brand .w-10{background-color:#1e4d2b!important}",
+            "@media(max-width:1023px){.agrosmart-auth-shell{grid-template-columns:minmax(0,1fr)}.agrosmart-auth-hero{display:none}.agrosmart-auth-panel{min-height:100vh;min-height:100dvh;padding:24px}.agrosmart-auth-mobile-brand{display:flex;width:100%;max-width:448px;align-items:center;justify-content:flex-start;margin:0 auto 16px}.agrosmart-auth-card{padding:24px!important}.agrosmart-auth-card>.agrosmart-auth-card-icon~*:not([hidden]){margin-top:16px!important}.agrosmart-auth-card-icon{margin-bottom:16px}}",
+            "@media(max-width:480px){.agrosmart-auth-panel{padding:24px 16px}.agrosmart-auth-mobile-brand{margin-bottom:20px}.agrosmart-auth-card{padding:24px!important}.agrosmart-auth-features{grid-template-columns:1fr}}"
+          ].join("");
+          doc.head.appendChild(style);
+          doc.body.style.backgroundColor = "#f7f9f8";
+          doc.body.style.minHeight = "100vh";
+          doc.body.style.minHeight = "100dvh";
+          doc.body.style.height = "auto";
+          applyAdminAuthLayout(doc);
+          if (screen.module === "aut" || screen.module === "ses" || screen.module === "rec") wireLoginNavigation(doc);
+          if (screen.module === "aut" || screen.module === "rec") wirePasswordVisibility(doc);
+          if (screen.id === "aut_01_pantalla_inicial_de_inicio_de_sesi_n") wireLoginForm(doc);
+          if (screen.id === "rec_01_pantalla_inicial_de_recuperaci_n") wireRecoveryForm(doc);
+        } catch (error) {
+          message.hidden = false;
+          message.textContent = "No se pudo aplicar el estilo del portal: " + error.message;
+        }
+      }
+
+      function fitPreviewHeight(frame) {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.documentElement || !doc.body) return;
+        const height = Math.ceil(Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight));
+        frame.style.height = height + "px";
+      }
+
+      function loadPreview(url, screen) {
+        const frame = document.createElement("iframe");
+        frame.id = "preview";
+        frame.title = "Vista previa: " + screen.name;
+        frame.loading = "eager";
+        frame.addEventListener("load", function () {
+          applyAdminTheme(frame, screen);
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () { fitPreviewHeight(frame); });
+          });
+          if (message.textContent.indexOf("No se pudo aplicar") !== 0) message.hidden = true;
+        });
+        frame.addEventListener("error", function () {
+          message.hidden = false;
+          message.textContent = "No se pudo abrir esta vista previa. Revisa que el archivo code.html exista en la carpeta seleccionada.";
+        });
+        preview.replaceWith(frame);
+        preview = frame;
+        message.hidden = false;
+        message.textContent = "Cargando vista previa…";
+        frame.src = url;
+      }
+
+      window.addEventListener("resize", function () {
+        if (preview && preview.contentDocument) fitPreviewHeight(preview);
+      });
+
+      function renderModules() {
+        const totals = {};
+        screens.forEach(function (screen) { totals[screen.module] = (totals[screen.module] || 0) + 1; });
+        const modules = Object.keys(totals).sort(function (a, b) {
+          const first = moduleOrder.indexOf(a);
+          const second = moduleOrder.indexOf(b);
+          return (first < 0 ? moduleOrder.length : first) - (second < 0 ? moduleOrder.length : second);
+        });
+        moduleList.textContent = "";
+        [["todos", "Todos", screens.length]].concat(modules.map(function (key) {
+          return [key, moduleNames[key] || key, totals[key]];
+        })).forEach(function (item) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "module-button";
+          button.textContent = item[1] + " · " + item[2];
+          button.setAttribute("aria-pressed", String(activeModule === item[0]));
+          button.addEventListener("click", function () {
+            activeModule = item[0];
+            renderModules();
+            renderScreens();
+          });
+          moduleList.appendChild(button);
+        });
+      }
+
+      function renderScreens() {
+        const shown = visibleScreens();
+        screenList.textContent = "";
+        count.textContent = shown.length + (shown.length === 1 ? " pantalla" : " pantallas");
+        const activeIndex = shown.findIndex(function (item) { return current && item.id === current.id; });
+        document.getElementById("previous").disabled = activeIndex <= 0;
+        document.getElementById("next").disabled = activeIndex < 0 || activeIndex >= shown.length - 1;
+        if (!shown.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No encontramos pantallas con esa búsqueda. Prueba otro término o selecciona «Todos».";
+          screenList.appendChild(empty);
+          return;
+        }
+        shown.forEach(function (screen) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "screen-item";
+          button.textContent = screen.name;
+          if (current && screen.id === current.id) button.setAttribute("aria-current", "page");
+          button.addEventListener("click", function () { selectScreen(screen, true); });
+          screenList.appendChild(button);
+        });
+      }
+
+      function selectScreen(screen, addHistory) {
+        if (!screen) return;
+        current = screen;
+        const url = screenUrl(screen);
+        selectedTitle.textContent = screen.name;
+        selectedDescription.textContent = screen.title || "Pantalla de AgroSmart para el Administrador de finca.";
+        moduleCrumb.textContent = moduleNames[screen.module] || "Otros prototipos";
+        viewerPath.textContent = screen.path;
+        openOriginal.href = url;
+        position.textContent = (screens.indexOf(screen) + 1) + " de " + screens.length + " pantallas";
+        loadPreview(url, screen);
+        if (addHistory) history.pushState({ screenId: screen.id }, "", "#screen/" + encodeURIComponent(screen.id));
+        renderScreens();
+      }
+
+      function selectFromHash() {
+        const match = decodeURIComponent(location.hash.replace(/^#screen\//, ""));
+        const screen = screens.find(function (item) { return item.id === match; });
+        if (screen) selectScreen(screen, false);
+        else if (screens.length) selectScreen(screens[0], false);
+        else {
+          selectedTitle.textContent = "No se encontraron pantallas";
+          selectedDescription.textContent = "Comprueba que los archivos del Administrador estén en la carpeta seleccionada.";
+          message.textContent = "No se pudo cargar el catálogo de pantallas.";
+        }
+      }
+
+      function moveSelection(direction) {
+        const shown = visibleScreens();
+        const index = shown.findIndex(function (item) { return current && item.id === current.id; });
+        const nextIndex = index < 0 ? 0 : index + direction;
+        if (shown[nextIndex]) selectScreen(shown[nextIndex], true);
+      }
+
+      search.addEventListener("input", renderScreens);
+      document.getElementById("reload").addEventListener("click", function () {
+        if (current) loadPreview(screenUrl(current), current);
+      });
+      fullscreenButton.addEventListener("click", async function () {
+        try {
+          if (document.fullscreenElement === frameShell) await document.exitFullscreen();
+          else if (document.fullscreenEnabled && typeof frameShell.requestFullscreen === "function") await frameShell.requestFullscreen();
+          else throw new Error("Este navegador no permite pantalla completa.");
+        } catch (error) {
+          message.hidden = false;
+          message.textContent = "No se pudo abrir la pantalla completa: " + error.message;
+        }
+      });
+      fullscreenExit.addEventListener("click", async function () {
+        try { await document.exitFullscreen(); }
+        catch (error) {
+          message.hidden = false;
+          message.textContent = "No se pudo salir de pantalla completa: " + error.message;
+        }
+      });
+      document.addEventListener("fullscreenchange", function () {
+        const isFullscreen = document.fullscreenElement === frameShell;
+        fullscreenButton.innerHTML = isFullscreen ? "⛶ <span>Salir</span>" : "⛶ <span>Pantalla completa</span>";
+        fullscreenButton.setAttribute("aria-label", isFullscreen ? "Salir de pantalla completa" : "Ver la pantalla a tamaño completo");
+      });
+      document.getElementById("previous").addEventListener("click", function () { moveSelection(-1); });
+      document.getElementById("next").addEventListener("click", function () { moveSelection(1); });
+      window.addEventListener("popstate", selectFromHash);
+      window.addEventListener("hashchange", function () { if (!location.hash) selectFromHash(); });
+
+      renderModules();
+      selectFromHash();
+    }());
+  </script>
+</body>
+</html>
